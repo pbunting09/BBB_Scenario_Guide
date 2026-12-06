@@ -43,7 +43,7 @@ Split a prefab's limit across its supply stacks in proportion to vanilla's stack
         1. Map entity, pointed at the map's geometry data, with the scenario's map image.
         2. AI world, with the map's soldier and vehicle navmesh configs and an active AI limit (Everon: 80).
         3. Perception manager, chat entity (`CampaignMPChatEntity`) and radio manager.
-        4. Conflict faction manager, with FIA non-playable (`m_bIsPlayable 0`) so the scenario does not rely on BBB_Core for it.
+        4. Conflict faction manager. Decide the faction setup first: **two-faction** (US vs USSR, FIA set non-playable with `m_bIsPlayable 0` and present as remnants) or **three-faction** (US, USSR and FIA all playable). Set it on the faction manager so the scenario does not rely on BBB_Core for it. (guess: three playable factions in Conflict has not been tested in a BBB scenario yet; prove it on a test map first.)
         5. Loadout manager (`CampaignLoadoutManager`).
         6. `GameMode_Campaign`.
     4. Set the game mode to the BBB defaults:
@@ -54,11 +54,11 @@ Split a prefab's limit across its supply stacks in proportion to vanilla's stack
         5. Welcome, respawn briefing and debriefing screens with the scenario's own images.
     5. Write the mission header in `Missions/`: world path, `ConflictSystems.conf`, name, author, description, icon, loading screen and preview images, 128 players, saving off, game flags 6, start 07:15, night speed ×12, random weather on, 5 map markers per player, starting HQ supplies and min/max base supplies 2,500, Sergeant start rank.
     6. Navmesh: vanilla maps ship one. A modded map without one needs its navmesh generated before AI will move (see `NAVMESH_REBUILD_PLAN.md` in `Everon_Rebuild`).
-    - Check: Play mode reaches the game, faction select shows US and USSR only, the map shows the scenario's image.
+    - Check: Play mode reaches the game, faction select shows exactly the factions chosen, the map shows the scenario's image.
 3. **Stage 3: BBB prefabs** in `Prefabs/BBB/`, each a child of its vanilla parent, keeping the vanilla file name and holding only BBB changes.
     1. `StaticSystems/ConflictMilitaryBase.et`.
     2. `StaticBases/E_Headquarters_S_Conflict_US_01.et`, `_USSR_01`, `_FIA_01`, with faction config overrides in `Configs/Factions/` pointing `m_BaseBuildingHQ` at them. An HQ that replaces vanilla parts must hide every nested child of the part it replaces, or props and BBB_Core's rules sign appear twice.
-    3. `StaticServices/`: light depots `VehicleMaintenance_S_Conflict_*_01` (750), heavy depots `VehicleMaintenance_M_Conflict_*_01` (4,000), helipads `Helipad_L_Conflict_*_01` (1,500), med tents `FieldHospital_M_*_01` (5,000), arsenals `AmmoStorage_S_*_01` (3,000). Split each limit over the supply stacks as in `GAMEPLAY_SYSTEMS.md` section 6.2.
+    3. `StaticServices/`: light depots `VehicleMaintenance_S_Conflict_*_01` (750), heavy depots `VehicleMaintenance_M_Conflict_*_01` (4,000), helipads `Helipad_L_Conflict_*_01` (1,500), med tents `FieldHospital_M_*_01` (5,000), arsenals `AmmoStorage_S_*_01` (3,000). Split each limit over the supply stacks as in `GAMEPLAY_SYSTEMS.md` section 6.2. For a three-faction scenario, add FIA versions wherever vanilla has an FIA parent (Everon already has `VehicleMaintenance_S_FIA_01`); check in Workbench which FIA services vanilla offers.
     4. Supply caches and depots used for logistics (vanilla `SupplyCache_S_*` compositions), and the request table for MOBs.
     5. Keep the vanilla patrol points inside these compositions; they drive the AI defenders.
     - Check: one of each on flat ground shows its limit; vehicle request, refuel, repair, rearm, healing and the arsenal work.
@@ -73,7 +73,7 @@ Split a prefab's limit across its supply stacks in proportion to vanilla's stack
     - Check: every base shows on the map and is linked; a control point can be captured, a MOB cannot; AI defenders spawn at a base; a supply truck can load at a cache and unload at a base.
 5. **Stage 5: Build each base**, one base at a time, in its own layers: `<Base>_Prefab`, then `<Base>_Hesco`, `<Base>_Trenches`, `<Base>_Props` as needed.
     1. `<Base>_Prefab`: depots, helipads, med tent and arsenals from `Prefabs/BBB/`, all inside the base radius.
-    2. MOBs get the full set (heavy and light depot, helipads, med tent, arsenals, request table); FOBs a smaller set; control points at least an arsenal and supply.
+    2. Base size and service mix depend on the location and what the scenario is for; decide them per base. Starting point: MOBs get the full set (heavy and light depot, helipads, med tent, arsenals, request table), forward bases a smaller set, control points at least an arsenal and supply.
     - Check: drain the base's depot; refuel and repair stop there and still work at the next base; a supply truck refills it.
 6. **Stage 6: Fortifications and props.** Hesco, trenches, hedgehogs, checkpoints and decor in each base's layers; Hesco set indestructible as in Everon.
     - Check: AI and vehicles can still path in and out (`AI_AND_NAVIGATION_REGISTRY.md`).
@@ -83,7 +83,7 @@ Split a prefab's limit across its supply stacks in proportion to vanilla's stack
 ## Test list
 
 - [ ] World opens with no new errors or missing-resource warnings for `Prefabs/BBB/*`.
-- [ ] Faction select shows US and USSR only; the BBB HQ spawns at each MOB.
+- [ ] Faction select shows exactly the chosen factions; the BBB HQ spawns at each MOB.
 - [ ] Supply readout: light depot 750, heavy depot 4,000, helipad 1,500, med tent 5,000, arsenal 3,000.
 - [ ] Vehicle request menu lists the expected vehicles at a light depot, heavy depot and helipad.
 - [ ] Refuel, repair and rearm work at a depot and a helipad.
