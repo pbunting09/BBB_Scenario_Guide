@@ -21,7 +21,7 @@ before the next starts. Folder and layer names are BBB Everon's. Items marked **
 | Helipad (`Helipad_L_Conflict_*_01`) | 1,500 |
 | Med tent (`FieldHospital_M_*_01`) | 5,000 |
 | Arsenal (`AmmoStorage_S_*_01`) | 3,000 |
-| Base start supplies / max | 800–1,200 / 2,500 |
+| Base start supplies / max | plain bases 800, control points 1,200, MOBs 2,500 / max 2,500 |
 | HQ supplies | 2,500 |
 | Income | HQ 1,000, bases 150 per tick |
 
@@ -31,66 +31,54 @@ Split a prefab's limit across its supply stacks in proportion to vanilla's stack
 
 ## Stages
 
-### 1. Project and repo
-1. Create a private GitHub repo for the scenario, laid out like `Everon_Rebuild`: the addon folder (for example
-   `BBB Arland/`), plus `Documentation/` and `Tools/` at the root, `.gitattributes` with `* -text`.
-2. In Workbench, create the project in the addon folder. Dependencies: Arma Reforger, the map's mod if the map is not
-   vanilla, and only the asset mods you place (Everon: Heine, Hesco, Military and Civilian Pack).
-3. Copy the two tools from this repo into `Tools/`.
-
-Check: the project opens with no errors.
-
-### 2. World and managers
-1. Create the world as a sub-scene of the map's terrain under `Worlds/<Scenario Name>/`.
-2. Create the layers: `A_Managers`, `MOBs`, `Bases`, `CPs`, `Radios`, `Supply_Cache`, `Supply_Depot_Bases`,
-   `Supply_Markers`, `EVENTS`.
-3. In `A_Managers`, place `GameMode_Campaign` with the BBB values: win at 11 control points (or per map), HQ supplies
-   2,500, income 1,000 (base 150), respawn 5 s, spawn protection 3 s, Sergeant start rank, commander off, full kill
-   feed, fixed start time, day speed ×2.
-4. Place the faction manager with FIA non-playable (`m_bIsPlayable 0`).
-5. Add the mission header in `Missions/` with 128 player slots.
-
-Check: Play mode reaches the game; faction select shows US and USSR only.
-
-### 3. BBB prefabs (`Prefabs/BBB/`)
-1. `StaticSystems/ConflictMilitaryBase.et`.
-2. `StaticBases/E_Headquarters_S_Conflict_US_01.et`, `_USSR_01`, `_FIA_01`; faction config overrides in
-   `Configs/Factions/` pointing `m_BaseBuildingHQ` at them.
-3. `StaticServices/`: light depots (750), heavy depots (4,000), helipads (1,500) with the supply split above.
-4. `StaticServices/`: med tents `FieldHospital_M_US_01` / `_USSR_01` and arsenals `AmmoStorage_S_US_01` / `_USSR_01`,
-   also BBB children of vanilla with their own supply limits set the same way.
-
-Check: one of each on flat ground shows its limit; vehicle request, refuel, repair, rearm, healing and the arsenal work.
-
-### 4. AAS lane
-1. Plan the lane: two MOBs and the control-point chain between them.
-2. Place `ConflictMilitaryBase`: MOBs in `MOBs` (seizing off), bases in `Bases`, control points in `CPs`. Per
-   placement: name, radius (Everon 50–75 m), supplies, radio range (Everon 1,500 m; MOBs 4,000–7,500 m), capture
-   respawn delay 180–200 s.
-3. Radio relays in `Radios` so every base links back to its HQ.
-
-Check: every base shows on the map, linked; a base can be captured.
-
-### 5. Build each base
-One base at a time, in its own layers: `<Base>_Prefab`, then `<Base>_Hesco`, `<Base>_Trenches`, `<Base>_Props`.
-1. `<Base>_Prefab`: depots, helipads, med tent, arsenals from `Prefabs/BBB/`, all inside the base radius.
-2. MOBs get the full set (heavy and light depot, helipads, med tent, arsenals, request table); FOBs a smaller set;
-   control points an arsenal and supply.
-3. Supply caches and depots for logistics in the `Supply_*` layers.
-
-Check: drain the base's depot; refuel and repair stop there and still work at the next base; a supply truck refills it.
-(guess: how far a station reaches for supply in 1.9 is confirmed here.)
-
-### 6. Fortifications and props
-Hesco, trenches, hedgehogs, checkpoints and decor in each base's layers; Hesco indestructible as in Everon.
-
-Check: AI and vehicles can still path in and out.
-
-### 7. Full test in Workbench
-Run the test list below, then `node Tools/check_vanilla_overrides.js "<vanilla extract dir>" "<addon folder>"`.
-
-### 8. Dedicated server and publish
-Test on the server with BBB_Core loaded and players, then publish. Record results in `Documentation/`.
+1. **Stage 1: Project and repo.**
+    1. Create a private GitHub repo for the scenario, laid out like `Everon_Rebuild`: the addon folder (for example `BBB Arland/`), plus `Documentation/` and `Tools/` at the root, and `.gitattributes` with `* -text`.
+    2. In Workbench, create the project in the addon folder. Dependencies: Arma Reforger, the map's mod if the map is not vanilla, and only the asset mods you place (Everon uses Heine, Hesco, Military and Civilian Pack).
+    3. Copy the two tools from the guide repo into `Tools/`, and add the scenario's logo, loading screen and map image to `Images/`.
+    - Check: the project opens with no errors.
+2. **Stage 2: World, managers and mission header.**
+    1. Create the world as a sub-scene of the map's terrain, under `Worlds/<Scenario Name>/`.
+    2. Create the layers: `A_Managers`, `MOBs`, `Bases`, `CPs`, `Radios`, `Supply_Cache`, `Supply_Depot_Bases`, `Supply_Markers`, `EVENTS`. Per-base layers come in stage 5.
+    3. In `A_Managers`, place every manager:
+        1. Map entity, pointed at the map's geometry data, with the scenario's map image.
+        2. AI world, with the map's soldier and vehicle navmesh configs and an active AI limit (Everon: 80).
+        3. Perception manager, chat entity (`CampaignMPChatEntity`) and radio manager.
+        4. Conflict faction manager, with FIA non-playable (`m_bIsPlayable 0`) so the scenario does not rely on BBB_Core for it.
+        5. Loadout manager (`CampaignLoadoutManager`).
+        6. `GameMode_Campaign`.
+    4. Set the game mode to the BBB defaults:
+        1. Win count (number of control points to hold; set per map), HQ supplies 2,500, income 1,000 (base 150).
+        2. Respawn 5 s, spawn protection 3 s, Sergeant start rank, commander off, base establishing off.
+        3. Kill unconscious players, full kill feed to everyone, night mode off, fixed start time, day speed ×2.
+        4. Arsenal manager with military supply allocation off, kick ban 3,600 s, persistence off.
+        5. Welcome, respawn briefing and debriefing screens with the scenario's own images.
+    5. Write the mission header in `Missions/`: world path, `ConflictSystems.conf`, name, author, description, icon, loading screen and preview images, 128 players, saving off, game flags 6, start 07:15, night speed ×12, random weather on, 5 map markers per player, starting HQ supplies and min/max base supplies 2,500, Sergeant start rank.
+    6. Navmesh: vanilla maps ship one. A modded map without one needs its navmesh generated before AI will move (see `NAVMESH_REBUILD_PLAN.md` in `Everon_Rebuild`).
+    - Check: Play mode reaches the game, faction select shows US and USSR only, the map shows the scenario's image.
+3. **Stage 3: BBB prefabs** in `Prefabs/BBB/`, each a child of its vanilla parent, keeping the vanilla file name and holding only BBB changes.
+    1. `StaticSystems/ConflictMilitaryBase.et`.
+    2. `StaticBases/E_Headquarters_S_Conflict_US_01.et`, `_USSR_01`, `_FIA_01`, with faction config overrides in `Configs/Factions/` pointing `m_BaseBuildingHQ` at them. An HQ that replaces vanilla parts must hide every nested child of the part it replaces, or props and BBB_Core's rules sign appear twice.
+    3. `StaticServices/`: light depots `VehicleMaintenance_S_Conflict_*_01` (750), heavy depots `VehicleMaintenance_M_Conflict_*_01` (4,000), helipads `Helipad_L_Conflict_*_01` (1,500), med tents `FieldHospital_M_*_01` (5,000), arsenals `AmmoStorage_S_*_01` (3,000). Split each limit over the supply stacks as in `GAMEPLAY_SYSTEMS.md` section 6.2.
+    4. Supply caches and depots used for logistics (vanilla `SupplyCache_S_*` compositions), and the request table for MOBs.
+    5. Keep the vanilla patrol points inside these compositions; they drive the AI defenders.
+    - Check: one of each on flat ground shows its limit; vehicle request, refuel, repair, rearm, healing and the arsenal work.
+4. **Stage 4: AAS lane.** Every map differs; decide the layout for this map, then set each placement from the BBB defaults below.
+    1. Plan the lane: two MOBs, the control points that decide the win, and any plain bases between them. Set the game mode's win count from the number of control points.
+    2. **MOBs** (`MOBs` layer, BBB `ConflictMilitaryBase`): seizing off, can be HQ, supply hub, standalone depot, supplies 2,500 of 2,500, income 450 every 6, radio source, supply storage range 500 m, radius 150 to 500 m, spawn point group, request table.
+    3. **Control points** (`CPs` layer): flagged as control point, stays active when not an HQ, supplies 1,200 of 2,500, radio 1,500 m, capture respawn delay 200 s, radius to fit the base.
+    4. **Plain bases** (`Bases` layer): supplies 800 of 2,500, radio 1,500 m, capture respawn delay 180 s, radius 50 to 75 m.
+    5. **Radio relays** in `Radios`: place relays and a radio manager until every base links back to its HQ.
+    6. **Supply logistics**: supply caches in `Supply_Cache`, base supply depots in `Supply_Depot_Bases`, and FIA remnant depots in `Supply_Markers` (these also bring the FIA AI). Add FIA caches where the map needs them.
+    7. **Map extras**: special areas in `EVENTS` (for example a shoothouse), and map features such as boat docks in their own layer.
+    - Check: every base shows on the map and is linked; a control point can be captured, a MOB cannot; AI defenders spawn at a base; a supply truck can load at a cache and unload at a base.
+5. **Stage 5: Build each base**, one base at a time, in its own layers: `<Base>_Prefab`, then `<Base>_Hesco`, `<Base>_Trenches`, `<Base>_Props` as needed.
+    1. `<Base>_Prefab`: depots, helipads, med tent and arsenals from `Prefabs/BBB/`, all inside the base radius.
+    2. MOBs get the full set (heavy and light depot, helipads, med tent, arsenals, request table); FOBs a smaller set; control points at least an arsenal and supply.
+    - Check: drain the base's depot; refuel and repair stop there and still work at the next base; a supply truck refills it.
+6. **Stage 6: Fortifications and props.** Hesco, trenches, hedgehogs, checkpoints and decor in each base's layers; Hesco set indestructible as in Everon.
+    - Check: AI and vehicles can still path in and out (`AI_AND_NAVIGATION_REGISTRY.md`).
+7. **Stage 7: Full test in Workbench.** Run the test list in the next section, then `Tools/check_vanilla_overrides.js`.
+8. **Stage 8: Dedicated server and publish.** Test on the server with BBB_Core loaded and players, then publish. Record results in `Documentation/` as Everon does.
 
 ## Test list
 
