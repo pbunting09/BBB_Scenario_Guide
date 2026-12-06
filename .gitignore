@@ -1,0 +1,9 @@
+# Local extraction output from Tools/extract_pak_text.ps1 (mod contents, not ours to commit)
+_extract/
+
+# Python bytecode from Tools/
+__pycache__/
+
+# Workbench logs and local backups
+logs/
+*.bak

@@ -1,0 +1,2 @@
+# Store every file byte-for-byte; Enfusion resources must not be line-ending converted.
+* -text
