@@ -19,6 +19,8 @@ before the next starts. Folder and layer names are BBB Everon's. Items marked **
 | Light vehicle depot (`VehicleMaintenance_S_Conflict_*_01`) | 750 |
 | Heavy vehicle depot (`VehicleMaintenance_M_Conflict_*_01`) | 4,000 |
 | Helipad (`Helipad_L_Conflict_*_01`) | 1,500 |
+| Med tent (`FieldHospital_M_*_01`) | To set (BBB limit) |
+| Arsenal (`AmmoStorage_S_*_01`) | To set (BBB limit) |
 | Base start supplies / max | 800–1,200 / 2,500 |
 | HQ supplies | 2,500 |
 | Income | HQ 1,000, bases 150 per tick |
@@ -55,9 +57,10 @@ Check: Play mode reaches the game; faction select shows US and USSR only.
 2. `StaticBases/E_Headquarters_S_Conflict_US_01.et`, `_USSR_01`, `_FIA_01`; faction config overrides in
    `Configs/Factions/` pointing `m_BaseBuildingHQ` at them.
 3. `StaticServices/`: light depots (750), heavy depots (4,000), helipads (1,500) with the supply split above.
-4. Med tents (`FieldHospital_M_*_01`) and arsenals (`AmmoStorage_S_*_01`) are placed as vanilla, as in Everon.
+4. `StaticServices/`: med tents `FieldHospital_M_US_01` / `_USSR_01` and arsenals `AmmoStorage_S_US_01` / `_USSR_01`,
+   also BBB children of vanilla with their own supply limits set the same way.
 
-Check: one of each on flat ground shows its limit; vehicle request, refuel, repair and rearm work.
+Check: one of each on flat ground shows its limit; vehicle request, refuel, repair, rearm, healing and the arsenal work.
 
 ### 4. AAS lane
 1. Plan the lane: two MOBs and the control-point chain between them.
@@ -93,7 +96,7 @@ Test on the server with BBB_Core loaded and players, then publish. Record result
 
 - [ ] World opens with no new errors or missing-resource warnings for `Prefabs/BBB/*`.
 - [ ] Faction select shows US and USSR only; the BBB HQ spawns at each MOB.
-- [ ] Supply readout: light depot 750, heavy depot 4,000, helipad 1,500.
+- [ ] Supply readout: light depot 750, heavy depot 4,000, helipad 1,500, med tent and arsenal at their BBB limits.
 - [ ] Vehicle request menu lists the expected vehicles at a light depot, heavy depot and helipad.
 - [ ] Refuel, repair and rearm work at a depot and a helipad.
 - [ ] Healing works at the med tent; the arsenal opens and saves a loadout.
